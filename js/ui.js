@@ -154,11 +154,67 @@ function fillSlot(slot, items, head, body) {
 
   if (!items || !items.length) {
     if (slot.parentNode) slot.parentNode.removeChild(slot);
+    refreshMore();
     return;
   }
 
   slot.appendChild(panelHead(head));
   slot.appendChild(el('div', { class: 'panel-body' }, [body]));
+}
+
+/* --------------------------------------------------------------------------
+   The extras
+
+   Four of the surfaces a result can show are curiosities rather than facts
+   about the place: the word that searches pair with it, a line out of its
+   article, who was born there, what was filmed there. All four are small,
+   all four arrive late, and all four at once turned a collage drawn for a
+   card and two short rails into a three-column page — eight surfaces where
+   there was room for five.
+
+   So they sit together behind one control, closed until the reader asks.
+   The answer is remembered the way the theme is: someone who wants all of
+   it shouldn't have to ask again on the next city.
+   -------------------------------------------------------------------------- */
+
+const MORE_KEY = 'urbanita-more';
+const MORE_OPEN = 'city-more city-more--open';
+const MORE_SHUT = 'city-more';
+
+function moreWanted() {
+  try { return localStorage.getItem(MORE_KEY) === 'open'; } catch { return false; }
+}
+
+function rememberMore(open) {
+  try { localStorage.setItem(MORE_KEY, open ? 'open' : 'closed'); } catch { /* storage unavailable */ }
+}
+
+/* The group and its control for whatever result is on screen. Module-level
+   because the thing that may need to remove them — a deferred panel coming
+   back empty — is reached through fillSlot, which knows only its own slot. */
+let more = null;
+
+function setMoreOpen(open) {
+  if (!more) return;
+  // A class rather than the `hidden` attribute: closed is `display: none`,
+  // which keeps the panels out of the tab order and out of the accessibility
+  // tree, which is what a closed disclosure should be.
+  more.group.className = open ? MORE_OPEN : MORE_SHUT;
+  more.toggle.setAttribute('aria-expanded', String(open));
+  more.toggle.textContent = open ? 'Show less' : more.label;
+}
+
+/**
+ * Called whenever a deferred panel resolves to nothing. A city with no films,
+ * no notable births, no stray fact and no search word leaves the group empty,
+ * and a control that opens onto nothing is worse than no control: both go.
+ */
+function refreshMore() {
+  if (!more || more.group.childNodes.length) return;
+  [more.group, more.toggle].forEach(node => {
+    if (node.parentNode) node.parentNode.removeChild(node);
+  });
+  more = null;
 }
 
 /**
@@ -235,6 +291,7 @@ export function showState(container, { heading, message, isError }) {
 export function renderCity(container, data, { facts = null, news = [] } = {}) {
   clear(container);
   container.setAttribute('aria-busy', 'false');
+  more = null;          // whatever was on screen has just been cleared away
 
   const sections = el('div', { class: 'city' });
 
@@ -314,23 +371,12 @@ export function renderCity(container, data, { facts = null, news = [] } = {}) {
   const factsBox = renderFacts(facts);
   if (factsBox) leftRail.appendChild(el('div', { class: 'city-facts' }, [factsBox]));
 
-  /* --- 2b. The city in a word -------------------------------------- */
-
-  // What search pairs with the city. Deferred like the films: it comes from
-  // the Worker, which may be asking two search engines for the first time
-  // today. Under the facts, since it's the facts' irreverent cousin.
-  const wordsSlot = deferredSlot('words');
-  leftRail.appendChild(wordsSlot);
-
-  /* --- 3. Who was born here ---------------------------------------- */
-
-  // Deferred like the films below, and for the same reason. It goes in the
-  // left rail so each side has one panel that may yet vanish — the collage
-  // closes up either way, but it stays balanced more often this way.
+  /* The four deferred panels are built here but belong to the group at the
+     foot of the result, not to a rail — see "The extras" above. */
+  const wordsSlot   = deferredSlot('words');
   const figuresSlot = deferredSlot('figures');
-  leftRail.appendChild(figuresSlot);
 
-  /* --- 4. Where it is ---------------------------------------------- */
+  /* --- 3. Where it is ---------------------------------------------- */
 
   let mapContainer = null;
   if (data.coordinates) {
@@ -349,24 +395,12 @@ export function renderCity(container, data, { facts = null, news = [] } = {}) {
     }, [mapContainer]));
   }
 
-  /* --- 4b. Did you know? ------------------------------------------- */
-
-  // A line dug out of the full article (js/trivia.js) — one more request,
-  // so deferred like everything else that isn't the summary. Between the
-  // map and the films, so the right rail has its own card that may vanish.
   const triviaSlot = deferredSlot('trivia');
-  rightRail.appendChild(triviaSlot);
+  const filmsSlot  = deferredSlot('films');
 
-  /* --- 5. On film --------------------------------------------------- */
-
-  // Films arrive after the card is on screen (the Wikidata query can take a
-  // few seconds for a big city), so reserve the space now and let
-  // renderFilms fill it — or drop it, when there's nothing to show.
-  const filmsSlot = deferredSlot('films');
-  rightRail.appendChild(filmsSlot);
-
-  // Facts and figures left; map and films right — so a city missing one of
-  // the sometimes-absent pieces still has something on both sides.
+  // One card each side now: the facts on the left, the map on the right. That
+  // is the shape the collage was drawn for, and what the rails still do — let
+  // a side close up entirely when its card has nothing to show.
   if (leftRail.childNodes.length) sections.appendChild(leftRail);
   if (rightRail.childNodes.length) sections.appendChild(rightRail);
 
@@ -379,6 +413,33 @@ export function renderCity(container, data, { facts = null, news = [] } = {}) {
   // `order` puts it back among the rest.
   const newsPanel = renderNews(news);
   if (newsPanel) sections.appendChild(newsPanel);
+
+  /* --- 7. The extras, behind one control --------------------------- */
+
+  // Order within the group is the order they used to hold in the stacked
+  // column, so nothing about the reading sequence changes — only how much
+  // of it arrives unasked.
+  const group = el('div', { class: MORE_SHUT, id: 'city-more' },
+    [wordsSlot, triviaSlot, figuresSlot, filmsSlot]);
+
+  const toggle = el('button', {
+    type: 'button',
+    class: 'more-toggle',
+    'aria-expanded': 'false',
+    'aria-controls': 'city-more'
+  });
+
+  sections.appendChild(toggle);
+  sections.appendChild(group);
+
+  more = { group, toggle, label: 'More about ' + data.title };
+  setMoreOpen(moreWanted());
+
+  toggle.addEventListener('click', () => {
+    const open = toggle.getAttribute('aria-expanded') !== 'true';
+    setMoreOpen(open);
+    rememberMore(open);
+  });
 
   container.appendChild(sections);
   return { mapContainer, filmsSlot, figuresSlot, wordsSlot, triviaSlot };

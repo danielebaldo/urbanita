@@ -383,37 +383,80 @@ main {
    which is why `order` below can sequence them all as one list. */
 .city-rail { display: contents; }
 
+/* Four surfaces arrive unasked; the rest wait behind the control. The four
+   that stay are what a city *is* — itself, its figures, what is happening
+   there, where it sits. Relative order within each group is the order they
+   always had, so only the amount changes, not the sequence. */
 .city-card      { order: 1; }
 .city-facts     { order: 2; }
-.panel--words   { order: 3; }
-.panel--trivia  { order: 4; }
-.panel--news    { order: 5; }
-.panel--figures { order: 6; }
-.panel--films   { order: 7; }
-.panel--map     { order: 8; }
+.panel--news    { order: 3; }
+.panel--map     { order: 4; }
+.more-toggle    { order: 5; }
+.city-more      { order: 6; }
 
 /* Applied to the cards, never to the rails: a `display: contents` element
    has no box to animate, and animating both would double the fade. */
-.city > :not(.city-rail),
-.city-rail > * {
+.city > :not(.city-rail):not(.city-more),
+.city-rail > *,
+.city-more > * {
   animation: rise .45s cubic-bezier(.2, .7, .3, 1) both;
 }
 
 /* Staggered by identity rather than by :nth-child — the rails mean DOM
    position no longer tracks reading order. */
 .city-facts     { animation-delay: .08s; }
-.panel--words   { animation-delay: .1s; }
-.panel--map     { animation-delay: .12s; }
-.panel--trivia  { animation-delay: .14s; }
-.panel--news    { animation-delay: .16s; }
-.panel--figures { animation-delay: .2s; }
-.panel--films   { animation-delay: .24s; }
+.panel--news    { animation-delay: .12s; }
+.panel--map     { animation-delay: .16s; }
+.more-toggle    { animation-delay: .2s; }
+
+/* The group opens on a click, long after the entrance has run, so its cards
+   stagger from zero on their own account rather than continuing the result's
+   sequence. */
+.city-more > :nth-child(2) { animation-delay: .05s; }
+.city-more > :nth-child(3) { animation-delay: .1s; }
+.city-more > :nth-child(4) { animation-delay: .15s; }
 
 @media (prefers-reduced-motion: reduce) {
   .card,
-  .city > :not(.city-rail),
-  .city-rail > * { animation: none; }
+  .city > :not(.city-rail):not(.city-more),
+  .city-rail > *,
+  .city-more > * { animation: none; }
   * { transition-duration: .01ms !important; }
+}
+
+/* The extras, and the control that opens them
+
+   Closed is `display: none` rather than a collapsed height: these panels
+   fetch nothing of their own once rendered, but they do hold links, and a
+   closed disclosure should be out of the tab order and out of the
+   accessibility tree, not merely out of sight. */
+
+.city-more { display: none; }
+
+.city-more--open {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+/* Centred and quiet: it is an offer, not the next step. Sized like the
+   footer's switch, which is the other control on the page that only exists
+   if you want it. */
+.more-toggle {
+  align-self: center;
+  font-family: inherit;
+  font-size: .9rem;
+  color: var(--ink-soft);
+  background: var(--card);
+  border: 1px solid var(--stone-deep);
+  border-radius: 999px;
+  padding: .55rem 1.4rem;
+  cursor: pointer;
+  transition: color .15s ease, border-color .15s ease, background-color .15s ease;
+}
+.more-toggle:hover {
+  color: var(--terracotta-deep);
+  border-color: var(--terracotta-deep);
 }
 
 /* Panels — the shared shell for the news and map sections. */
@@ -658,12 +701,35 @@ main {
     border-bottom: 1px solid var(--stone);
   }
 
+  /* The control and the group each take a full row of their own beneath the
+     collage, so what the control opens always appears below it — the same
+     way round at every width, rather than the group growing back up into the
+     rails and pushing the control down the page. */
+  .more-toggle {
+    grid-column: 1 / -1;
+    justify-self: center;
+    margin-top: 2.25rem;
+  }
+
+  /* Four across, which puts them at about the width of a rail card: narrow
+     enough to read as the appendix they are, wide enough that the notes in
+     their headers don't turn into columns of four words. */
+  .city-more--open {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    align-items: start;
+    gap: 1.5rem;
+    margin-top: 1.75rem;
+  }
+
   /* The angles. Kept small — past about 3deg the type starts to feel
      wonky rather than casual. Restated as a plain transform so the tilt
      survives `animation: none` under prefers-reduced-motion; while the
      entrance animation runs, its keyframes carry the same value. */
-  .city > :not(.city-rail),
-  .city-rail > * { transform: rotate(var(--tilt, 0deg)); }
+  .city > :not(.city-rail):not(.city-more),
+  .city-rail > *,
+  .city-more > * { transform: rotate(var(--tilt, 0deg)); }
 
   /* The two sides lean away from the upright card between them, rather than
      all four sliding the same way. Keyed to the rail and its position within
@@ -672,21 +738,29 @@ main {
      The exact card is irrelevant — the angles only need to differ. */
   .city-card                        { --tilt: 0deg; }
   .city-rail--left  > :nth-child(1) { --tilt: -3deg; }
-  .city-rail--left  > :nth-child(2) { --tilt: -1.5deg; }
-  .city-rail--left  > :nth-child(3) { --tilt: -2.5deg; }
   .city-rail--right > :nth-child(1) { --tilt: 1.5deg; }
-  .city-rail--right > :nth-child(2) { --tilt: 2.5deg; }
-  .city-rail--right > :nth-child(3) { --tilt: 1deg; }
+
+  /* The group's four lean alternately, so the band reads as a row of things
+     set down rather than a tidy strip of boxes. */
+  .city-more > :nth-child(1) { --tilt: -2deg; }
+  .city-more > :nth-child(2) { --tilt: 1.5deg; }
+  .city-more > :nth-child(3) { --tilt: -1deg; }
+  .city-more > :nth-child(4) { --tilt: 2deg; }
 
   /* Rails are narrower than the middle column, so their panels need their
      own tighter padding rather than the roomy default. */
   .city-rail .panel-head { padding: 1.15rem 1.35rem .95rem; }
+  .city-more .panel-head { padding: 1.15rem 1.35rem .95rem; }
   .city-rail .panel-body { padding: 1.15rem 1.35rem 1.3rem; }
+  .city-more .panel-body { padding: 1.15rem 1.35rem 1.3rem; }
   .city-rail .panel-title { font-size: 1.15rem; }
+  .city-more .panel-title { font-size: 1.15rem; }
   .city-rail .panel-skeleton { padding: 1.3rem 1.35rem; }
+  .city-more .panel-skeleton { padding: 1.3rem 1.35rem; }
 
   /* Title and count stack rather than sitting on one cramped line. */
   .city-rail .panel-eyebrow { flex-basis: 100%; }
+  .city-more .panel-eyebrow { flex-basis: 100%; }
 
   /* auto-fit's 140px floor would collapse to a single column in a 20rem
      rail; the mockup pairs them up, and the labels are short enough. */
@@ -704,9 +778,12 @@ main {
     right: 0;
   }
 
-  /* The map is shorter here than in the stack — it's a locator in the
-     corner of the composition, not the closing full-bleed element. */
-  .city-rail .map-container { height: 230px; }
+  /* Still shorter than in the stack — it's a locator in the corner of the
+     composition, not the closing full-bleed element — but taller than it
+     was: it used to share its rail with two other cards and now has the
+     column to itself, where 230px left the right side of the collage
+     stopping well short of the card beside it. */
+  .city-rail .map-container { height: 320px; }
 }
 
 /* Small print inside a panel's header — sets expectations about what the

@@ -31,24 +31,36 @@ preference, remembered after that) on every page.
 
 A result renders as separate surfaces rather than one long card: the city
 (a full-bleed hero photograph with the name and description set into a
-scrim over it, then the summary), its key facts, the word search pairs
-with it, a random bit of trivia, where it is on the map, what's in the news, who was born there,
-and films set or shot there. Each
-is omitted when there's nothing to put in it.
+scrim over it, then the summary), its key facts, where it is on the map,
+what's in the news, the word search pairs with it, a random bit of trivia,
+who was born there, and films set or shot there. Each is omitted when
+there's nothing to put in it.
 
-Below 1200px they stack in one column. Above it they become a collage —
-facts, the word and figures down the left, the city card in the middle, map, trivia
-and films down the right, tilted a degree or two and lapping over one another, with
-the news running the full width underneath them all. Everything in the
-collage proper is what a city *is*; the news is what happens to be true
-this week, so it reads as a footer to the rest rather than as one more
+**Four of them arrive unasked; the other four wait behind a control.** The
+four that always show are what a city *is* — itself, its figures, what is
+happening there, where it sits. The word, the trivia, the people and the
+films are curiosities: all four are small, all four arrive late, and all
+four at once took the result to eight surfaces in a composition drawn for
+about five. So they sit together in one group at the foot of the result,
+closed until the reader asks for them, and the answer is remembered in
+`localStorage` the way the theme is — nobody who wants all of it should
+have to ask again on the next city. A city where all four come back empty
+loses the group and the control along with it: a control that opens onto
+nothing is worse than no control.
+
+Below 1200px everything stacks in one column. Above it the four that
+always show become a collage — the facts down the left, the city card in
+the middle, the map down the right, tilted a degree or two and lapping
+over one another, with the news running the full width underneath them
+all. The news is what happens to be true this week rather than what the
+city is, so it reads as a footer to the rest rather than as one more
 column of reference (and it breaks into columns at that width, rather than
-running as a few very long lines). Cards are sized by their content, so the
-composition breathes between cities rather than clipping anything. Two rail
-wrappers (`display: contents` while stacked) group the columns, which is
-what lets the collage close up when a city has no figures, no films or no
-photograph. Stacked, the word and the trivia come straight after the
-facts, and the news straight after those.
+running as a few very long lines). The group, when open, is a band of four
+narrower cards below that, which is what keeps what the control opens
+*below* the control at every width. Cards are sized by their content, so
+the composition breathes between cities rather than clipping anything. Two
+rail wrappers (`display: contents` while stacked) group the columns, which
+is what lets a side close up when a city has no facts or no coordinates.
 
 **Map tiles are Esri's Light Gray and Dark Gray Canvas.** They were CARTO's
 Positron and Dark Matter until CARTO started stamping "API KEY REQUIRED"
@@ -594,7 +606,7 @@ All paths are relative, so both naming schemes work unchanged.
 node test/run.js
 ```
 
-301 assertions, no npm install. Covers classification (including the subclass
+320 assertions, no npm install. Covers classification (including the subclass
 walk and the batching/caching behaviour), key facts (population, country,
 area, elevation, timezone — including partial/missing data and the
 entity-claims cache reuse), city news (the proxy client's request shape and

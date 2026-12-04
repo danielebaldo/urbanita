@@ -820,10 +820,20 @@ group('31. Collage structure');
     card.byClass('facts').length === 0 && els['results'].byClass('facts').length === 1);
   const left  = els['results'].byClass('city-rail--left')[0];
   const right = els['results'].byClass('city-rail--right')[0];
-  check('facts and figures sit in the left rail',
-    left.byClass('city-facts').length === 1 && left.byClass('panel--figures').length === 1);
-  check('map and films sit in the right rail',
-    right.byClass('panel--map').length === 1 && right.byClass('panel--films').length === 1);
+  check('the facts are the left rail\'s one card',
+    left.byClass('city-facts').length === 1 && left.childNodes.length === 1);
+  check('the map is the right rail\'s one card',
+    right.byClass('panel--map').length === 1 && right.childNodes.length === 1);
+  /* The four curiosities moved out of the rails and into one group at the
+     foot of the result, closed until asked for — which is what takes the
+     collage back to the handful of surfaces it was drawn for. */
+  const more = els['results'].byClass('city-more')[0];
+  check('the four extras sit in the group, not in a rail',
+    ['panel--words', 'panel--trivia', 'panel--figures', 'panel--films']
+      .every(c => more?.byClass(c).length === 1));
+  check('no extra is left in either rail',
+    ['panel--words', 'panel--trivia', 'panel--figures', 'panel--films']
+      .every(c => left.byClass(c).length === 0 && right.byClass(c).length === 0));
   /* The news is the one section that isn't about the city as a standing
      fact, so it sits outside both rails as a direct child of .city — that's
      what lets the collage give it a full-width row underneath everything.
@@ -854,14 +864,11 @@ group('31. Collage structure');
   const bare = await boot({ world });
   submit(bare.els, 'Nowhere');
   await settle();
-  /* Both rails hold a deferred slot now (figures left, films right), so both
-     are in the DOM while Wikidata is still thinking — and both empty out
-     rather than leaving a panel behind. The grid tracks are fixed either
-     way, so an emptied rail reserves nothing the full one wouldn't. */
-  check('the left rail is there while the figures are being fetched',
-    bare.els['results'].byClass('city-rail--left').length === 1);
-  check('the right rail survives it (films are still being fetched)',
-    bare.els['results'].byClass('city-rail--right').length === 1);
+  /* The rails hold nothing but the facts and the map now, so a city with
+     neither leaves no rail behind for the grid to reserve a column for. The
+     deferred panels are not in a rail to keep one alive. */
+  check('neither rail is rendered when there are no facts and no map',
+    bare.els['results'].byClass('city-rail').length === 0);
   check('neither deferred panel is left behind once both come back empty',
     bare.els['results'].byClass('panel--figures').length === 0 &&
     bare.els['results'].byClass('panel--films').length === 0);
@@ -1268,8 +1275,8 @@ group('42. Full app boot — the word renders');
     panels[0]?.byClass('words-lead')[0]?.textContent === 'marathon', panels[0]?.textContent);
   check('the runners-up follow it',
     panels[0]?.byClass('words-rest')[0]?.textContent.includes('tram'), panels[0]?.textContent);
-  check('it sits in the left rail, with the facts',
-    els['results'].byClass('city-rail--left')[0]?.byClass('panel--words').length === 1);
+  check('it sits in the group, not in a rail',
+    els['results'].byClass('city-more')[0]?.byClass('panel--words').length === 1);
 
   submit(els, 'Porto');
   await settle();
@@ -1368,8 +1375,8 @@ group('45. Full app boot — trivia renders');
 
   const panel = els['results'].byClass('panel--trivia')[0];
   check('trivia panel renders for Lisbon', Boolean(panel));
-  check('it sits in the right rail',
-    els['results'].byClass('city-rail--right')[0]?.byClass('panel--trivia').length === 1);
+  check('it sits in the group, not in a rail',
+    els['results'].byClass('city-more')[0]?.byClass('panel--trivia').length === 1);
   const text = () => panel.byClass('trivia-text')[0].textContent;
   const first = text();
   check('shows one of the article’s lines',
@@ -1403,6 +1410,96 @@ group('45. Full app boot — trivia renders');
     second.els['results'].byClass('city-card').length === 1 &&
     second.els['results'].byClass('panel--trivia').length === 0 &&
     !second.els['results'].textContent.includes('Something went wrong'));
+}
+
+/* ========================================================================== */
+
+group('48. The extras open and close');
+{
+  const { els } = await boot();
+  submit(els, 'Lisbon');
+  await settle();
+
+  const results = els['results'];
+  const group  = results.byClass('city-more')[0];
+  const toggle = results.byClass('more-toggle')[0];
+
+  check('a control is rendered', Boolean(toggle));
+  check('it closes the group by default',
+    group.className === 'city-more', group.className);
+  check('and says so', toggle.getAttribute('aria-expanded') === 'false');
+  check('it names the city, so it reads as an offer about this place',
+    toggle.textContent === 'More about Lisbon', toggle.textContent);
+  check('it points at the group it opens',
+    toggle.getAttribute('aria-controls') === 'city-more' &&
+    group.getAttribute('id') === 'city-more');
+
+  /* Closed is display:none in the stylesheet, so the panels are still in the
+     DOM — the test for "the reader isn't shown them" is the class and the
+     aria state, not their absence. */
+  check('the panels are built either way, ready to show',
+    group.byClass('panel--films').length === 1);
+
+  toggle.click();
+  check('clicking opens it',
+    group.className === 'city-more city-more--open', group.className);
+  check('the control follows', toggle.getAttribute('aria-expanded') === 'true' &&
+    toggle.textContent === 'Show less', toggle.textContent);
+
+  toggle.click();
+  check('clicking again closes it', group.className === 'city-more');
+  check('and the control goes back',
+    toggle.getAttribute('aria-expanded') === 'false' &&
+    toggle.textContent === 'More about Lisbon');
+}
+
+/* ========================================================================== */
+
+group('49. The choice is remembered, like the theme');
+{
+  const { els, localStorage } = await boot();
+  submit(els, 'Lisbon');
+  await settle();
+
+  els['results'].byClass('more-toggle')[0].click();
+  check('opening it is written down', localStorage.getItem('urbanita-more') === 'open');
+
+  /* A later result should not make someone who wants all of it ask again.
+     Porto in between, so this is a fresh render and not the same DOM left
+     standing — Lisbon is the only fixture city with extras to show. */
+  submit(els, 'Porto');
+  await settle();
+  submit(els, 'Lisbon');
+  await settle();
+
+  const group = els['results'].byClass('city-more')[0];
+  check('a later result opens already expanded',
+    group.className === 'city-more city-more--open', group.className);
+  check('and its control says so',
+    els['results'].byClass('more-toggle')[0].getAttribute('aria-expanded') === 'true');
+
+  els['results'].byClass('more-toggle')[0].click();
+  check('closing it is written down too', localStorage.getItem('urbanita-more') === 'closed');
+}
+
+/* ========================================================================== */
+
+group('50. A control that would open onto nothing removes itself');
+{
+  /* Porto's fixture has no films, figures, words or trivia — so every one of
+     the four resolves empty and takes its own slot away. What is left is a
+     control with nothing behind it, which is worse than no control. */
+  const { els } = await boot();
+  submit(els, 'Porto');
+  await settle();
+
+  check('the four extras all came back empty',
+    ['panel--words', 'panel--trivia', 'panel--figures', 'panel--films']
+      .every(c => els['results'].byClass(c).length === 0));
+  check('so the group is gone', els['results'].byClass('city-more').length === 0);
+  check('and so is the control', els['results'].byClass('more-toggle').length === 0);
+  check('the rest of the result is untouched',
+    els['results'].byClass('city-card').length === 1);
 }
 
 /* ========================================================================== */

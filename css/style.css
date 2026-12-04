@@ -8,7 +8,11 @@
   --paper:      #fdeeed;
   --card:       #fff3f2;
   --ink:        #27161e;
-  --ink-soft:   #726266;
+  /* Deep enough to clear AA on --stone (4.68:1), the darkest surface it is
+     ever set on — the facts panel. It was a step lighter and landed at
+     4.00:1 there, passing on --paper and --card and failing on the one
+     surface nobody re-checked. */
+  --ink-soft:   #685859;
   --terracotta: #b85c38;
   --sage:       #419d78;
   --stone:      #e3d4d4;
@@ -19,12 +23,15 @@
      would lose contrast in dark mode. */
   --ink-on-accent: #27161e;
 
-  /* Small-print accent (panel notes). A deeper terracotta than the link
-     colour: --terracotta itself only reaches 4.18:1 on --card in light
-     mode, which fails AA for text this size — this clears it at 5.15:1.
-     Dark mode can use the ordinary --terracotta, which is already 5.89:1
-     there. */
-  --note: #a54f30;
+  /* The terracotta, wherever it has to carry text — links, the Explore
+     fill, panel notes, an error heading. --terracotta itself only reaches
+     4.03:1 on --paper and 4.18:1 on --card, which fails AA at body size;
+     this clears both at 4.95:1 and 5.15:1. The bright one stays for the
+     things contrast doesn't bind the same way: the focus ring, the rule
+     before a panel title, the accent bar on a hovered headline.
+     Dark mode needs no second value — there, --terracotta is already
+     6.55:1 on paper and 5.89:1 on card, so the two tokens converge. */
+  --terracotta-deep: #a54f30;
 
   /* Always the light blush, in both themes — for type set over the hero
      photograph, which is equally dark under either theme. */
@@ -52,7 +59,7 @@
     --ink:        #fdeeed;
     --ink-soft:   #b2a2a5;
     --terracotta: #e08a63;
-    --note:       #e08a63;
+    --terracotta-deep: #e08a63;
     /* --sage is intentionally unchanged: --ink-on-accent still clears
        ~5:1 against it, and it reads at ~5:1 against dark paper too, so
        it doesn't need a dark-mode variant. */
@@ -72,7 +79,7 @@
   --ink:        #fdeeed;
   --ink-soft:   #b2a2a5;
   --terracotta: #e08a63;
-  --note:       #e08a63;
+  --terracotta-deep: #e08a63;
   --stone:      #413037;
   --stone-deep: #56464c;
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, .3);
@@ -108,7 +115,7 @@ h1, h2, h3, .wordmark {
   margin: 0;
 }
 
-a { color: var(--terracotta); text-underline-offset: 2px; }
+a { color: var(--terracotta-deep); text-underline-offset: 2px; }
 a:hover { text-decoration-thickness: 2px; }
 
 img { max-width: 100%; height: auto; }
@@ -170,7 +177,7 @@ img { max-width: 100%; height: auto; }
   color: var(--ink-soft);
   text-decoration: none;
 }
-.site-nav ul a:hover { color: var(--terracotta); }
+.site-nav ul a:hover { color: var(--terracotta-deep); }
 
 .site-nav--centered {
   justify-content: center;
@@ -241,16 +248,17 @@ main {
 #city-input:hover { border-color: var(--ink-soft); }
 #city-input::-webkit-search-cancel-button { cursor: pointer; }
 
-/* --note rather than --terracotta as the fill: the label is --card, which
-   only reaches 4.18:1 on --terracotta in light mode and so misses AA. The
-   deeper tone takes it to 5.15:1 for an all-but-imperceptible hue shift.
-   Dark mode already cleared it, and --note is the same colour there. */
+/* --terracotta-deep rather than --terracotta as the fill: the label is
+   --card, which only reaches 4.18:1 on --terracotta in light mode and so
+   misses AA. The deeper tone takes it to 5.15:1 for an all-but-imperceptible
+   hue shift. Dark mode already cleared it, and the two are one colour
+   there. */
 #search-form button {
   font-family: inherit;
   font-size: 1rem;
   font-weight: 500;
   color: var(--card);
-  background: var(--note);
+  background: var(--terracotta-deep);
   border: none;
   border-radius: var(--radius-sm);
   padding: .85rem 1.5rem;
@@ -288,7 +296,7 @@ main {
   border-radius: 999px;
   padding: .3rem .8rem;
   cursor: pointer;
-  transition: all .15s ease;
+  transition: color .15s ease, border-color .15s ease, background-color .15s ease;
 }
 /* Quiet hover, deliberately not the sage fill it used to use: sage now means
    "the secondary action" (Surprise me), and a chip lighting up green looked
@@ -325,7 +333,7 @@ main {
   padding: .5rem 1.35rem;
   box-shadow: var(--shadow-sm);
   cursor: pointer;
-  transition: all .15s ease;
+  transition: filter .15s ease, box-shadow .15s ease;
 }
 .random-btn svg { flex-shrink: 0; }
 .random-btn:hover { filter: brightness(1.08); box-shadow: var(--shadow-md); }
@@ -538,7 +546,7 @@ main {
   border-radius: 999px;
   padding: .3rem .85rem;
   cursor: pointer;
-  transition: all .15s ease;
+  transition: color .15s ease, border-color .15s ease, background-color .15s ease;
 }
 .trivia-next:hover {
   color: var(--ink);
@@ -705,7 +713,7 @@ main {
    panel holds before any of it is read, and sits above the header's rule so
    it belongs to the heading rather than to the first item under it.
    `flex-basis: 100%` drops it onto its own line beneath the title/eyebrow
-   row. No opacity here: the colour is picked for contrast (see --note), and
+   row. No opacity here: the colour is picked for contrast (see --terracotta-deep), and
    fading it would undo that. */
 .panel-note {
   flex-basis: 100%;
@@ -713,7 +721,7 @@ main {
   max-width: 60ch;
   font-size: .82rem;
   line-height: 1.5;
-  color: var(--note);
+  color: var(--terracotta-deep);
   font-style: italic;
 }
 
@@ -897,7 +905,7 @@ main {
   line-height: 1.4;
   text-decoration: none;
 }
-.news-list a:hover { color: var(--terracotta); }
+.news-list a:hover { color: var(--terracotta-deep); }
 
 .news-meta {
   display: block;
@@ -943,7 +951,7 @@ main {
   margin-bottom: .4rem;
 }
 
-.state.error h2 { color: var(--terracotta); }
+.state.error h2 { color: var(--terracotta-deep); }
 
 .state p { margin: 0 auto; max-width: 42ch; }
 
@@ -1008,7 +1016,7 @@ main {
   font-weight: 500;
   text-decoration: none;
   border: 1px solid rgba(39, 22, 30, .12);
-  transition: all .15s ease;
+  transition: background-color .15s ease, transform .15s ease, box-shadow .15s ease;
 }
 .bmc-link:hover,
 .bmc-link:focus-visible {
@@ -1038,10 +1046,10 @@ main {
   padding: .35rem .9rem;
   margin-top: 1.1rem;
   cursor: pointer;
-  transition: all .15s ease;
+  transition: color .15s ease, border-color .15s ease, background-color .15s ease;
 }
 .theme-toggle:hover {
-  color: var(--terracotta);
+  color: var(--terracotta-deep);
   border-color: var(--terracotta);
   background: var(--card);
 }
@@ -1103,7 +1111,7 @@ main {
 
   .suggestions { gap: .4rem; }
   .suggestions button { padding: .84rem 1.1rem; }
-  .trivia-next { padding: .78rem 1.2rem; }
+  .trivia-next { padding: .84rem 1.2rem; }
 
   .random-btn { padding: .78rem 1.6rem; }
 
@@ -1111,6 +1119,17 @@ main {
 
   /* Full-width rows already, so only the height is short. */
   .option-link { padding-block: .5rem; }
+
+  /* The lists inside a result — headlines, films, names — are the page's
+     main thing to tap, and a one-line entry stood 24px: the row looked
+     generous, but only the <a> inside it was ever the target. The row gives
+     most of its padding to the link, so the target grows into space the
+     card already had instead of making every result taller. The two-line
+     entries that already cleared 44px are unaffected. */
+  .news-list li { padding-block: .25rem; }
+  .news-list a { padding-block: .62rem; }
+
+  .bmc-link { padding-block: .62rem; }
 }
 
 /* True only on touch, and only while the map is a stacked full-width band —
@@ -1150,7 +1169,7 @@ ul.options li {
 .option-link {
   font-family: var(--serif);
   font-size: 1.12rem;
-  color: var(--terracotta);
+  color: var(--terracotta-deep);
   background: none;
   border: none;
   padding: 0;
@@ -1241,7 +1260,7 @@ ul.options li {
   color: var(--ink);
   text-decoration: none;
 }
-.post-list a:hover { color: var(--terracotta); }
+.post-list a:hover { color: var(--terracotta-deep); }
 
 .post-list .excerpt {
   margin: .35rem 0 0;

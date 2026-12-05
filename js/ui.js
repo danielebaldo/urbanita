@@ -181,8 +181,23 @@ const MORE_KEY = 'urbanita-more';
 const MORE_OPEN = 'city-more city-more--open';
 const MORE_SHUT = 'city-more';
 
+const MORE_BTN = 'more-toggle';
+const MORE_BTN_INVITE = 'more-toggle more-toggle--invite';
+
 function moreWanted() {
   try { return localStorage.getItem(MORE_KEY) === 'open'; } catch { return false; }
+}
+
+/**
+ * Whether the reader has ever answered this control, either way.
+ *
+ * The nudge is an introduction, not a nag: it runs for someone who has not
+ * yet met the control, and never again once they have — opening it and
+ * deliberately closing it both count as having met it. A control that keeps
+ * waving after you have told it no is worse than one that never waved.
+ */
+function moreIntroduced() {
+  try { return localStorage.getItem(MORE_KEY) !== null; } catch { return true; }
 }
 
 function rememberMore(open) {
@@ -201,7 +216,14 @@ function setMoreOpen(open) {
   // tree, which is what a closed disclosure should be.
   more.group.className = open ? MORE_OPEN : MORE_SHUT;
   more.toggle.setAttribute('aria-expanded', String(open));
+  // The chevron and its nudge are drawn by the stylesheet off this attribute
+  // and the class below, so the label can stay plain text.
   more.toggle.textContent = open ? 'Show less' : more.label;
+}
+
+/** The nudge stops the moment it is answered, not on the next render. */
+function stopInviting() {
+  if (more) more.toggle.className = MORE_BTN;
 }
 
 /**
@@ -424,7 +446,7 @@ export function renderCity(container, data, { facts = null, news = [] } = {}) {
 
   const toggle = el('button', {
     type: 'button',
-    class: 'more-toggle',
+    class: moreIntroduced() ? MORE_BTN : MORE_BTN_INVITE,
     'aria-expanded': 'false',
     'aria-controls': 'city-more'
   });
@@ -439,6 +461,7 @@ export function renderCity(container, data, { facts = null, news = [] } = {}) {
     const open = toggle.getAttribute('aria-expanded') !== 'true';
     setMoreOpen(open);
     rememberMore(open);
+    stopInviting();
   });
 
   container.appendChild(sections);

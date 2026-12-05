@@ -44,7 +44,15 @@ four at once took the result to eight surfaces in a composition drawn for
 about five. So they sit together in one group at the foot of the result,
 closed until the reader asks for them, and the answer is remembered in
 `localStorage` the way the theme is — nobody who wants all of it should
-have to ask again on the next city. A city where all four come back empty
+have to ask again on the next city.
+
+The control carries a chevron that dips twice, rests, and does that three
+times before stopping for good — an introduction, not a nag. It runs only
+for a reader who has never answered the control, and stops the moment they
+do; deliberately closing it counts as having met it just as much as opening
+it does. It moves the chevron alone and never the button, because a control
+that moves is a control that is hard to press, and it is off entirely under
+`prefers-reduced-motion`. A city where all four come back empty
 loses the group and the control along with it: a control that opens onto
 nothing is worse than no control.
 
@@ -606,7 +614,7 @@ All paths are relative, so both naming schemes work unchanged.
 node test/run.js
 ```
 
-320 assertions, no npm install. Covers classification (including the subclass
+325 assertions, no npm install. Covers classification (including the subclass
 walk and the batching/caching behaviour), key facts (population, country,
 area, elevation, timezone — including partial/missing data and the
 entity-claims cache reuse), city news (the proxy client's request shape and

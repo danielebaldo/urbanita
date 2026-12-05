@@ -444,6 +444,9 @@ main {
    if you want it. */
 .more-toggle {
   align-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: .6rem;
   font-family: inherit;
   font-size: .9rem;
   color: var(--ink-soft);
@@ -457,6 +460,49 @@ main {
 .more-toggle:hover {
   color: var(--terracotta-deep);
   border-color: var(--terracotta-deep);
+}
+
+/* The chevron, drawn rather than drawn in: two borders on the pseudo-element
+   keep the button's label plain text, so opening and closing it is still one
+   assignment to textContent. Pointing down at the band it opens; it turns to
+   point back up once that band is open.
+
+   Order matters in the transform: the rotate has to come last, so the nudge's
+   translateY moves it straight down the page rather than diagonally along
+   the chevron's own rotated axis. */
+.more-toggle::after {
+  content: '';
+  width: .4em;
+  height: .4em;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: translateY(-.12em) rotate(45deg);
+  transition: transform .25s ease;
+}
+
+.more-toggle[aria-expanded="true"]::after {
+  transform: translateY(.12em) rotate(225deg);
+}
+
+/* The invitation. Two small dips, then a long rest, three times over — about
+   ten seconds in all, and then it stops for good. It is set on the chevron
+   alone, not the whole control: a button that moves is a button that is hard
+   to press, and this one has to stay exactly where the cursor expects it.
+
+   js/ui.js only puts `--invite` on for a reader who has never answered this
+   control, and takes it off the moment they do. */
+@keyframes more-nudge {
+  0%, 55%, 75%, 100% { transform: translateY(-.12em) rotate(45deg); }
+  65%                { transform: translateY(.18em)  rotate(45deg); }
+  85%                { transform: translateY(.05em)  rotate(45deg); }
+}
+
+.more-toggle--invite::after {
+  animation: more-nudge 3.4s ease-in-out 3;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .more-toggle--invite::after { animation: none; }
 }
 
 /* Panels — the shared shell for the news and map sections. */

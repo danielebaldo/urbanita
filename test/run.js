@@ -1455,6 +1455,39 @@ group('48. The extras open and close');
 
 /* ========================================================================== */
 
+group('48b. The nudge introduces the control once, then never again');
+{
+  const { els, localStorage } = await boot();
+  submit(els, 'Lisbon');
+  await settle();
+
+  const toggle = () => els['results'].byClass('more-toggle')[0];
+  check('a reader who has never answered it gets the nudge',
+    toggle().className === 'more-toggle more-toggle--invite', toggle().className);
+
+  toggle().click();
+  check('answering it stops the nudge there and then, not on the next render',
+    toggle().className === 'more-toggle', toggle().className);
+
+  /* Closing it counts as having met the control just as much as opening it:
+     the nudge is an introduction, and re-introducing yourself to someone who
+     said no is nagging. */
+  toggle().click();
+  check('and closing it again does not bring the nudge back',
+    toggle().className === 'more-toggle', toggle().className);
+
+  submit(els, 'Porto');
+  await settle();
+  submit(els, 'Lisbon');
+  await settle();
+  check('a later result does not nudge either',
+    toggle().className === 'more-toggle', toggle().className);
+  check('because the answer is on the record',
+    localStorage.getItem('urbanita-more') === 'closed');
+}
+
+/* ========================================================================== */
+
 group('49. The choice is remembered, like the theme');
 {
   const { els, localStorage } = await boot();
